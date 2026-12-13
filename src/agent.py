@@ -17,14 +17,16 @@ import json
 from pydantic import ValidationError
 
 from . import memory
-from .act import as_assistant, brief, call_tool
+from .act import as_assistant, brief, call_tool, tool_message
+from .guard import RULE
 from .tools import PROPOSE_ONLY, tools_for
 
 GOAL_PROMPT = """You help a founder collect evidence for or against their hypothesis from their customer interviews.
 Work in steps: search the interviews (ask_interviews, get_transcript), check each quote (verify_quote),
 then propose saving the strongest verified Customer quotes with save_evidence, at most five.
 A proposed save is NOT done: the founder must confirm it. Never say it is saved.
-Finish with two or three sentences: what you proposed and why."""
+Finish with two or three sentences: what you proposed and why.
+""" + RULE
 
 LOOP_TOOLS = ("ask_interviews", "get_transcript", "verify_quote", "save_evidence")   # only what the goal needs
 NEEDS_YES = {"save_evidence"}            # it writes to the founder's evidence board: they decide what counts
@@ -81,8 +83,7 @@ def run(goal: str, user: str, llm=None, max_steps: int = MAX_STEPS) -> dict:
                 outcome = call_tool(call, allowed, user)
                 observation = outcome["result"] if outcome["ok"] else {"error": outcome["error"]}
             trace.append({"step": step, "tool": call["name"], "parked": parked})
-            messages.append({"role": "tool", "tool_call_id": call["id"],              # OBSERVE
-                             "content": json.dumps(observation)})
+            messages.append(tool_message(call["id"], observation))                    # OBSERVE, fenced
     return finish("stopped", f"I stopped after {max_steps} steps. Nothing was saved.", user, proposed, trace)
 
 

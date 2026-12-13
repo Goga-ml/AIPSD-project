@@ -21,13 +21,15 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .guard import RULE, fence
 from .tools import Tool, ToolFailure, caller_key
 
 MAX_ROUNDS = 3                  # a budget: three model turns, then the loop stops and says so
 SYSTEM = """You are Groundwork, a customer-discovery assistant for an early-stage founder.
 Use a tool whenever the question needs the founder's interviews. Never invent a tool result or a quote.
 Cite transcript lines exactly as the tools return them, like [interview_01:L11].
-If a tool returns an error, read it: fix your arguments once, or explain the problem to the founder."""
+If a tool returns an error, read it: fix your arguments once, or explain the problem to the founder.
+""" + RULE
 
 FREE_TEXT: set[str] = {"hypothesis", "rewrite", "quote"}     # customers' or founders' words: logged as a length, never as text
 
@@ -107,6 +109,12 @@ def as_assistant(msg: dict) -> dict:
     return out
 
 
+def tool_message(call_id: str, payload) -> dict:
+    """What a tool returned, as the model's next message. Transcripts are text we did not write, and a tool
+    result carries them: every result is fenced (src/guard.py), in /act, /chat and /plan alike. Issue #63."""
+    return {"role": "tool", "tool_call_id": call_id, "content": fence(json.dumps(payload))}
+
+
 def act(question: str, caller: str | None = None, llm=None) -> Reply:
     """The caller comes from the request (POST /act, X-Founder), never from the model."""
     from .router import complete
@@ -126,6 +134,5 @@ def act(question: str, caller: str | None = None, llm=None) -> Reply:
         for call in msg["tool_calls"]:
             outcome = call_tool(call, allowed, caller)
             calls.append(outcome)
-            messages.append({"role": "tool", "tool_call_id": call["id"],
-                             "content": json.dumps(outcome["result"] if outcome["ok"] else {"error": outcome["error"]})})
+            messages.append(tool_message(call["id"], outcome["result"] if outcome["ok"] else {"error": outcome["error"]}))
     return Reply("stopped", f"I could not finish that in {MAX_ROUNDS} steps. Nothing was changed.", calls)
