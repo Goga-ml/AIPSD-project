@@ -83,3 +83,10 @@ def test_timeout_turns_sdk_retries_off(fake):
     llm.one_call([{"role": "user", "content": "hi"}], timeout=7)
     assert client.options == {"timeout": 7, "max_retries": 0}
     assert "tools" not in client.sent
+
+
+def test_every_call_caps_the_reply_length(fake):
+    """Without a cap OpenRouter reserves 65,536 tokens and answers 402 on a small balance (CI run, 13 Dec)."""
+    client = fake(make_reply())
+    llm.one_call([{"role": "user", "content": "hi"}], timeout=7)
+    assert client.sent["max_tokens"] == llm.MAX_TOKENS == 4096

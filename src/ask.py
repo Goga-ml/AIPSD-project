@@ -11,6 +11,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
+from .guard import RULE, fence
 from .retrieval import Chunk, load_chunks, rank
 
 
@@ -44,7 +45,7 @@ def log(msg: str) -> None:
 
 def build_prompt(question: str, chunks: list[Chunk]) -> str:
     excerpts = "\n".join(f"{c.tag} {c.text}" for c in chunks)
-    return f"Excerpts:\n{excerpts}\n\nQuestion: {question}"
+    return f"{RULE}\n\nExcerpts:\n{fence(excerpts)}\n\nQuestion: {question}"   # transcripts are not ours: fenced
 
 
 def verify_citations(answer: str, allowed: set[tuple[str, int]]) -> tuple[str, list[dict], list[str]]:
