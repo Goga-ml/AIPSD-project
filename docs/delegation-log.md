@@ -132,4 +132,4 @@ One entry per team-level delegation that mattered. Feature-level delegations are
 - **Caught by:** reading the starters against AGENTS.md and the golden file; the five deliberate breaks.
 - **Decision:** pull request on `slice-lab9-eval-gate`.
 - **AGENTS.md change:** Conventions: the golden set and how to run it. Always: a change to a prompt, a model name or the pipeline goes through a pull request with the gate green. Never: weaken a golden question or lower a threshold to pass.
-- **Cost:** one session; offline runs only so far.
+- **Cost:** one session; offline runs only so far. CI runs on push and on pull_request, so each push to an open pull request pays for two live runs.

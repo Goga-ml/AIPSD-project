@@ -131,10 +131,28 @@ def tell_github(lines: list[str], report: dict) -> None:
     print(f"::{level} title=golden set gate::{lines[-1]}")
 
 
+NEEDED = {"OPENROUTER_API_KEY": "the chat chain and the judge", "GEMINI_API_KEY": "the embeddings"}
+
+
+def missing_keys() -> list[str]:
+    """Names only, never values. Offline needs none. Live needs both, with or without the judge:
+    the chat chain's model ids are OpenRouter ids (docs/fallback-plan.md, "What the chain needs")."""
+    if os.environ.get("GROUNDWORK_OFFLINE") == "1":
+        return []
+    return [name for name in NEEDED if not os.environ.get(name)]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-judge", action="store_true")
-    report = run(judge=None if ap.parse_args(argv).no_judge else judge)
+    args = ap.parse_args(argv)
+    missing = missing_keys()
+    if missing:                                  # not a golden-set failure: say so, and do not run half the set
+        for name in missing:
+            print(f"::error title=golden set gate::{name} is not set ({NEEDED[name]}). "
+                  "Add it under Settings · Secrets and variables · Actions, never in a file.")
+        return 2
+    report = run(judge=None if args.no_judge else judge)
     return 0 if report["pass_rate"] >= report["threshold"] else 1           # NEW in Lab 9: the gate
 
 

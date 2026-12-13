@@ -188,6 +188,15 @@ def test_the_exit_code_is_the_gate(monkeypatch, pass_rate, code):
     assert run_golden.main(["--no-judge"]) == code and asked == [None]
 
 
+def test_a_missing_key_is_named_and_is_not_a_golden_failure(monkeypatch, capsys):
+    monkeypatch.delenv("GROUNDWORK_OFFLINE")                       # live, with no keys (conftest removed them)
+    monkeypatch.setenv("GEMINI_API_KEY", "not-a-real-key")
+    monkeypatch.setattr(run_golden, "run", lambda judge=None: pytest.fail("the set must not run without its keys"))
+    assert run_golden.main([]) == 2
+    out = capsys.readouterr().out
+    assert "OPENROUTER_API_KEY is not set" in out and "GEMINI_API_KEY" not in out and "not-a-real-key" not in out
+
+
 # ---------------------------------------------------------------- the set itself
 
 def test_every_golden_item_can_be_read_by_the_runner():
