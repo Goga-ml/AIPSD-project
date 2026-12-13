@@ -2,7 +2,7 @@
 
 Save as `docs/audit.md`. Replace every `<...>`. Each prompt asks for something only your own repo has. Brief: `Lab-9/SAFETY-EVAL-AUDIT.md`. Rubric: `Lab-9/MILESTONE-2-RUBRIC.md`.
 
-**Team:** `<team name>` · **Members:** `Goga-ml`, `Ghmertoto`, `heinrichcorneliusagrippa`, `petre-kharazashvili` · **Repo:** https://github.com/Goga-ml/AIPSD-project · **Audited at tag:** `lab9-eval-gate`, commit `<short SHA>`
+**Team:** `bevri` · **Members:** `Goga-ml`, `Ghmertoto`, `heinrichcorneliusagrippa`, `petre-kharazashvili` · **Repo:** https://github.com/Goga-ml/AIPSD-project · **Audited at tag:** `lab9-eval-gate`, commit `<short SHA>`
 
 ---
 
