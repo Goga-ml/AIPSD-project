@@ -15,6 +15,8 @@ Pull request [#58](https://github.com/Goga-ml/AIPSD-project/pull/58) (the one th
 7/10 passed · pass rate 0.70 · threshold 0.7
 ```
 
+Results file of that run, downloaded from its artifact: [`evals/results/2026-12-13-1810.json`](../evals/results/2026-12-13-1810.json). It keeps every answer, its sources, and the judge's score and reason for the five answers the judge read (g2, g6, g7, g8, g10: 0.92 to 1.0).
+
 Green with nothing to spare. The three items that failed in that run:
 
 ```

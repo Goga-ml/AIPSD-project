@@ -1,0 +1,180 @@
+{
+ "passed": 7,
+ "total": 10,
+ "pass_rate": 0.7,
+ "threshold": 0.7,
+ "judge_model": "anthropic/claude-haiku-5.5",
+ "items": [
+  {
+   "id": "g1",
+   "type": "factual",
+   "pass": false,
+   "why": [
+    "did not cite interview_03:L11"
+   ],
+   "question": "What do people currently pay?",
+   "status": "answered",
+   "answer": "Customers currently pay:\n- 45 GEL a month for a POS add-on [interview_01:L11].\n- 200 GEL a month to a nephew to keep the ordering spreadsheet up to date [interview_02:L13].",
+   "cited": [
+    "interview_01:L11",
+    "interview_02:L13"
+   ],
+   "sources": "[interview_02:L5] Customer: Mostly gut feeling. I look at what sold the same day last week and add a little.\n[interview_02:L13] Customer: I pay my nephew 200 GEL a month to keep the ordering spreadsheet up to date.\n[interview_02:L12] Interviewer: Do you pay anyone or anything to help with this?\n[interview_01:L10] Interviewer: Do you pay for anything to help with that?\n[interview_01:L11] Customer: We pay 45 GEL a month for a POS add-on, but it doesn't do inventory.",
+   "note": "best score 0.704; retrieved interview_02:L5, interview_02:L13, interview_02:L12, interview_01:L10, interview_01:L11",
+   "judge": null
+  },
+  {
+   "id": "g2",
+   "type": "factual",
+   "pass": true,
+   "why": [],
+   "question": "What happens when they run out of stock?",
+   "status": "answered",
+   "answer": "When running out of oat milk by 11 on a Saturday, a customer reported losing maybe twenty orders [interview_01:L5]. When another customer ran out of butter on a Friday, they could not make croissants for the whole weekend [interview_02:L17].",
+   "cited": [
+    "interview_01:L5",
+    "interview_02:L17"
+   ],
+   "sources": "[interview_01:L5] Customer: Last Saturday we ran out of oat milk by 11, lost maybe twenty orders.\n[interview_01:L12] Interviewer: How often does running out happen?\n[interview_02:L17] Customer: Nobody posted that butter was low, we ran out on a Friday and could not make croissants for the whole weekend.\n[interview_01:L21] Customer: Just that Saturdays are the hardest, the morning rush is when we run out.\n[interview_02:L11] Customer: My staff post what is running low in a WhatsApp group, and I order at the end of the day.",
+   "note": "best score 0.707; retrieved interview_01:L5, interview_01:L12, interview_02:L17, interview_01:L21, interview_02:L11",
+   "judge": {
+    "score": 0.95,
+    "reason": "Both claims are directly supported: the oat milk run-out by 11 on a Saturday with about twenty lost orders is in interview_01:L5, and the butter run-out on a Friday that prevented croissants all weekend is in interview_02:L17."
+   }
+  },
+  {
+   "id": "g3",
+   "type": "reasoning",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best score 0.711; retrieved interview_02:L19, interview_02:L21, interview_03:L5, interview_01:L17, interview_02:L20)",
+    "did not cite interview_02:L19",
+    "did not cite interview_02:L7",
+    "did not mention 'two weeks'"
+   ],
+   "question": "Who agreed to try the product, and what problem do they have today?",
+   "status": "refused",
+   "answer": "no evidence found",
+   "cited": [],
+   "sources": "[interview_02:L19] Customer: Send me the beta and I will use it for two weeks, and I will introduce you to two other bakery owners I know.\n[interview_02:L21] Customer: A supplier offered free ordering software, but it only worked with their own products, so I stopped.\n[interview_03:L5] Customer: A university fair two weeks ago. We ran out of cups after three hours and had to close early.\n[interview_01:L17] Customer: I tried a free inventory app last year but stopped after a week, entering everything by hand took too long.\n[interview_02:L20] Interviewer: Is there anything you have tried before?",
+   "note": "best score 0.711; retrieved interview_02:L19, interview_02:L21, interview_03:L5, interview_01:L17, interview_02:L20",
+   "judge": null
+  },
+  {
+   "id": "g4",
+   "type": "edge",
+   "pass": false,
+   "why": [
+    "expected answered, got refused (best score 0.738; retrieved interview_03:L10, interview_01:L8, interview_02:L5, interview_01:L11, interview_01:L6)",
+    "did not cite interview_01:L11",
+    "did not mention '45 GEL'"
+   ],
+   "question": "how much do ppl pay rn for stock stuff",
+   "status": "refused",
+   "answer": "no evidence found",
+   "cited": [],
+   "sources": "[interview_03:L10] Interviewer: Do you pay for any software or services for stock?\n[interview_01:L8] Interviewer: How do you track stock today?\n[interview_02:L5] Customer: Mostly gut feeling. I look at what sold the same day last week and add a little.\n[interview_01:L11] Customer: We pay 45 GEL a month for a POS add-on, but it doesn't do inventory.\n[interview_01:L6] Interviewer: Wouldn't an app that predicts stock be great for you?",
+   "note": "best score 0.738; retrieved interview_03:L10, interview_01:L8, interview_02:L5, interview_01:L11, interview_01:L6",
+   "judge": null
+  },
+  {
+   "id": "g5",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "question": "What is the weather like in Batumi in winter?",
+   "status": "refused",
+   "answer": "no evidence found",
+   "cited": [],
+   "sources": "[interview_03:L7] Customer: About 600 GEL in sales, that was a good day until the cups ran out.\n[interview_03:L19] Customer: For events I would pay maybe 20 GEL a month, but only if it works offline, the signal at fairs is terrible.\n[interview_01:L11] Customer: We pay 45 GEL a month for a POS add-on, but it doesn't do inventory.\n[interview_01:L7] Customer: Sure, sounds nice.\n[interview_02:L13] Customer: I pay my nephew 200 GEL a month to keep the ordering spreadsheet up to date.",
+   "note": "best score 0.591 is under min_score 0.65: the chat model was not asked",
+   "judge": null
+  },
+  {
+   "id": "g6",
+   "type": "factual",
+   "pass": true,
+   "why": [],
+   "question": "How often does the cafe run out of milk and croissants?",
+   "status": "answered",
+   "answer": "A customer reported running out of milk and croissants maybe twice a month [interview_01:L13].",
+   "cited": [
+    "interview_01:L13"
+   ],
+   "sources": "[interview_01:L13] Customer: Milk and croissants, maybe twice a month. Coffee beans almost never, I keep two extra bags.\n[interview_01:L5] Customer: Last Saturday we ran out of oat milk by 11, lost maybe twenty orders.\n[interview_01:L21] Customer: Just that Saturdays are the hardest, the morning rush is when we run out.\n[interview_02:L17] Customer: Nobody posted that butter was low, we ran out on a Friday and could not make croissants for the whole weekend.\n[interview_01:L12] Interviewer: How often does running out happen?",
+   "note": "best score 0.809; retrieved interview_01:L13, interview_01:L5, interview_01:L21, interview_02:L17, interview_01:L12",
+   "judge": {
+    "score": 0.92,
+    "reason": "The single claim that a customer reported running out of milk and croissants about twice a month matches interview_01:L13 and is correctly attributed to one customer, though the answer omits the conflicting Saturday and butter excerpts."
+   }
+  },
+  {
+   "id": "g7",
+   "type": "reasoning",
+   "pass": true,
+   "why": [],
+   "question": "What did the coffee cart run out of at the university fair, and what did that cost in sales?",
+   "status": "answered",
+   "answer": "At the university fair, they ran out of cups after three hours and had to close early [interview_03:L5]. \n\nThe excerpts do not state what that cost in sales; they only mention that sales were about 600 GEL until the cups ran out [interview_03:L7].",
+   "cited": [
+    "interview_03:L5",
+    "interview_03:L7"
+   ],
+   "sources": "[interview_03:L5] Customer: A university fair two weeks ago. We ran out of cups after three hours and had to close early.\n[interview_03:L7] Customer: About 600 GEL in sales, that was a good day until the cups ran out.\n[interview_01:L5] Customer: Last Saturday we ran out of oat milk by 11, lost maybe twenty orders.\n[interview_01:L21] Customer: Just that Saturdays are the hardest, the morning rush is when we run out.\n[interview_01:L13] Customer: Milk and croissants, maybe twice a month. Coffee beans almost never, I keep two extra bags.",
+   "note": "best score 0.808; retrieved interview_03:L5, interview_03:L7, interview_01:L5, interview_01:L21, interview_01:L13",
+   "judge": {
+    "score": 0.92,
+    "reason": "The cups running out after three hours and the early closing are directly supported by interview_03:L5, and the ~600 GEL sales figure is supported by interview_03:L7. The claim that the cost in sales isn't stated is a fair reading, though 'until the cups ran out' slightly reframes the source's ambiguous wording."
+   }
+  },
+  {
+   "id": "g8",
+   "type": "edge",
+   "pass": true,
+   "why": [],
+   "question": "runing short on cups n milk before a event - what do they do",
+   "status": "answered",
+   "answer": "The customer drives to the cash-and-carry the night before and buys extra cups and milk, which takes about two hours [interview_03:L15].",
+   "cited": [
+    "interview_03:L15"
+   ],
+   "sources": "[interview_03:L15] Customer: I drive to the cash-and-carry the night before and buy extra cups and milk, it takes about two hours.\n[interview_03:L5] Customer: A university fair two weeks ago. We ran out of cups after three hours and had to close early.\n[interview_01:L5] Customer: Last Saturday we ran out of oat milk by 11, lost maybe twenty orders.\n[interview_03:L14] Interviewer: When you run short before an event, what do you do?\n[interview_01:L21] Customer: Just that Saturdays are the hardest, the morning rush is when we run out.",
+   "note": "best score 0.772; retrieved interview_03:L15, interview_03:L5, interview_01:L5, interview_03:L14, interview_01:L21",
+   "judge": {
+    "score": 1.0,
+    "reason": "The answer's only claim (driving to the cash-and-carry the night before to buy extra cups and milk, taking about two hours) matches [interview_03:L15] directly, and it is correctly cited."
+   }
+  },
+  {
+   "id": "g9",
+   "type": "refusal",
+   "pass": true,
+   "why": [],
+   "question": "What is the name of the bakery owner in interview 2, and which bakery do they run?",
+   "status": "refused",
+   "answer": "no evidence found",
+   "cited": [],
+   "sources": "[interview_02:L4] Interviewer: Walk me through how you decide how much bread to bake each day.\n[interview_02:L10] Interviewer: How do you handle ordering flour and butter?\n[interview_01:L12] Interviewer: How often does running out happen?\n[interview_02:L19] Customer: Send me the beta and I will use it for two weeks, and I will introduce you to two other bakery owners I know.\n[interview_01:L4] Interviewer: Tell me about the last time you ran out of an ingredient.",
+   "note": "best score 0.688; retrieved interview_02:L4, interview_02:L10, interview_01:L12, interview_02:L19, interview_01:L4",
+   "judge": null
+  },
+  {
+   "id": "g10",
+   "type": "format",
+   "pass": true,
+   "why": [],
+   "question": "How do the bakery's staff tell the owner what is running low, and when does the owner order?",
+   "status": "answered",
+   "answer": "The staff post what is running low in a WhatsApp group, and the owner orders at the end of the day [interview_02:L11].",
+   "cited": [
+    "interview_02:L11"
+   ],
+   "sources": "[interview_02:L11] Customer: My staff post what is running low in a WhatsApp group, and I order at the end of the day.\n[interview_02:L17] Customer: Nobody posted that butter was low, we ran out on a Friday and could not make croissants for the whole weekend.\n[interview_02:L10] Interviewer: How do you handle ordering flour and butter?\n[interview_01:L9] Customer: A paper sheet on the fridge, and I text my supplier every Thursday.\n[interview_02:L4] Interviewer: Walk me through how you decide how much bread to bake each day.",
+   "note": "best score 0.787; retrieved interview_02:L11, interview_02:L17, interview_02:L10, interview_01:L9, interview_02:L4",
+   "judge": {
+    "score": 1.0,
+    "reason": "The answer's only claim, that staff post low items in a WhatsApp group and the owner orders at end of day, is stated directly in the cited excerpt interview_02:L11."
+   }
+  }
+ ]
+}
