@@ -48,7 +48,18 @@ golden g10 (format)    expected answered, got refused (best score 0.787 is under
 2/10 passed · pass rate 0.20 · threshold 0.7
 ```
 
-The failed check is `test`, the one status check the ruleset on `main` requires.
+The failed check is `test`, the one status check the ruleset on `main` requires. What GitHub showed on pull request #61 before it was closed:
+
+```
+Some checks were not successful
+1 failing, 1 successful checks
+  ci / test (pull_request)   Failing after 29s   Required
+  ci / test (push)           Successful in 23s   Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+```
+
+The `Squash and merge` button was grey. Two things blocked it at that moment: the failing required check and the missing review, and the sentence GitHub chose to print names the review. The push run is green because the gate step runs only on the pull_request run; the two share the name `test`.
 
 **This is not the line we planned to break.** The plan was the citation rule of the prompt (`After every claim, copy the tag of the excerpt it came from` replaced by `Write plain sentences. Do not copy the excerpt tags into your answer.`). That run, on the same pull request, never reached the golden set: OpenRouter answered 402, no credit left, and the runner exited 2 (https://github.com/Goga-ml/AIPSD-project/actions/runs/49145432968). A run that is red for a missing credit proves nothing about the set, so the prompt line was restored and a line of the retrieval pipeline was broken instead. With `min_score` at 0.95 every question is refused before the chat model is asked, so the run needs only the embeddings. What the gate does with a broken prompt line is still not shown.
 
