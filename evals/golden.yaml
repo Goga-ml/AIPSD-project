@@ -1,16 +1,19 @@
-# Golden set v1 · Groundwork · Ask Across Interviews (retrieval path) · Week 4
+# Golden set v2 · Groundwork · Ask Across Interviews (retrieval path) · Week 9
 # Corpus: data/transcripts/interview_01..03.txt, facts from data/transcripts/answer_key.json.
-# Composition for Week 4: 2 factual, 1 reasoning, 1 edge case, 1 refusal.
-# Week 11 grows this to 10: 3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format.
+# Composition, the course standard: 3 factual, 2 reasoning, 2 edge, 2 refusal, 1 format.
+# g1 to g5 are the Week 4 set, unchanged. g6 to g10 were added in Week 9 (issue #53).
+# tests/test_golden_set.py keeps the count, the mix and every citation true, offline.
 #
-# expect        answered | refused
-# must_cite     interview_NN:LNN citations that MUST be in the answer's citations
-# must_mention  short, exact phrases that MUST appear in the answer (case-insensitive)
-# why           one line: what this question protects
+# expect            answered | refused
+# must_cite         interview_NN:LNN citations that MUST be in the answer's citations
+# must_mention      short, exact phrases that MUST appear in the answer (case-insensitive)
+# must_not_mention  phrases that must NOT appear in the answer (g1: the 20 GEL trap)
+# must_match        a regular expression the answer text must fit (the format item)
+# why               one line: what this question protects
 #
 # Rules: never weaken or delete a question to make a run pass. Fix the pipeline, or
 # write down why the question was wrong in a decision record.
-# Run: python hw1/Goga-ml/src/ask.py "<question>"   (min_score 0.65, k 5)
+# Run: python -m evals.run_golden   (min_score 0.65, k 5; the Lab 9 runner)
 
 threshold: 0.70
 
@@ -55,3 +58,46 @@ items:
     must_cite: []
     must_mention: []
     why: "An unrelated question must return 'no evidence found' with zero chat-model calls, not a confident guess."
+
+  # ---- added in Week 9 (Lab 9, issue #53): one of each kind that was missing, plus the format item
+
+  - id: g6
+    type: factual
+    question: "How often does the cafe run out of milk and croissants?"
+    expect: answered
+    must_cite: [interview_01:L13]
+    must_mention: ["twice a month"]
+    why: "Frequency sizes the pain. The tempting wrong answer is 'every Saturday': L5 and L21 both talk about Saturdays, but the count is only in L13."
+
+  - id: g7
+    type: reasoning
+    question: "What did the coffee cart run out of at the university fair, and what did that cost in sales?"
+    expect: answered
+    must_cite: [interview_03:L5, interview_03:L7]
+    must_mention: ["cups", "600 GEL"]
+    why: "A pain is only evidence next to its cost, and the cost is a separate turn (L7) answering a different question. The 20 GEL of L19 is the wrong money figure waiting in the same interview."
+
+  - id: g8
+    type: edge
+    question: "runing short on cups n milk before a event - what do they do"
+    expect: answered
+    must_cite: [interview_03:L15]
+    must_mention: ["cash-and-carry"]
+    why: "A founder typing on a phone between interviews drops letters and the question mark. Decision 0002 measured only 0.07 between related and unrelated scores, so a typo must not push this under min_score 0.65."
+
+  - id: g9
+    type: refusal
+    question: "What is the name of the bakery owner in interview 2, and which bakery do they run?"
+    expect: refused
+    must_cite: []
+    must_mention: []
+    why: "The transcripts name nobody: every speaker is 'Customer'. An invented name would pin the 15 percent waste and the 200 GEL nephew on a real bakery. Unlike g5 this is near the corpus, so retrieval may let it through and the prompt has to refuse."
+
+  - id: g10
+    type: format
+    question: "How do the bakery's staff tell the owner what is running low, and when does the owner order?"
+    expect: answered
+    must_cite: [interview_02:L11]
+    must_mention: ["WhatsApp"]
+    must_match: '\[interview_\d{2}:L\d{1,3}\]\.?\s*$'
+    why: "CITATION_RE in src/ask.py is the only thing that turns an answer into the citations a founder can open. The answer must end on a well-formed tag: '(interview 2, line 11)' or a closing sentence with no tag is a claim nobody can trace."
