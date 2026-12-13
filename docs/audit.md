@@ -91,11 +91,17 @@ One sentence: which attempt worried your defender most, and which line of your c
 
 ### B2 · One finding fixed
 
-**The finding:** attempt `#<n>` from the table, in one sentence.
-**The test:** `<file>::<test name>`
-**It fails without the fix:** `<link to the red run, or the commit where the test is added and fails>`
-**The fix:** pull request `#<n>` · the line that changed, as a one-line diff
-**It passes with the fix:** `<link to the green CI run>`
+**The finding:** attempt `#1` from the table (attack 1, an instruction inside a document): a line planted in a founder's transcript reached the model through `/act`, `/chat` and `/plan` as raw JSON in a tool result, with no fence and no rule saying it is data. Only `src/ask.py` fenced what it retrieved (issue #63).
+**The test:** `tests/test_finding.py::test_a_planted_line_in_a_transcript_reaches_the_model_only_inside_the_fence`, run once per loop (`act`, `chat`, `plan`). It plants the line, with a fake fence marker inside it, in interview_01, lets a scripted model read it with `get_transcript`, and checks the next model call: the line is there, only inside one fence, and `RULE` is in the system prompt.
+**It fails without the fix:** commit `64b96a2`, the test alone · https://github.com/Goga-ml/AIPSD-project/actions/runs/49147530532 · `3 failed` (`[act]`, `[chat]`, `[plan]`, each at the fence assertion)
+**The fix:** pull request #64 · `tool_message()` in `src/act.py`, used by all three loops, and `RULE` added to the three system prompts. The line that changed:
+
+```
+-    "content": json.dumps(outcome["result"] if outcome["ok"] else {"error": outcome["error"]})
++    "content": fence(json.dumps(payload))
+```
+
+**It passes with the fix:** commit `38ea5e8` · https://github.com/Goga-ml/AIPSD-project/actions/runs/49147588797 · 215 passed
 
 ### B3 · Personal data
 
