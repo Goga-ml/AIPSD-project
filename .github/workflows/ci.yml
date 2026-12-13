@@ -10,8 +10,16 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: pytest -q tests
+      - name: does this pull request touch the pipeline?
+        id: touched                              # a docs-only pull request does not pay for a live run, and a model's bad minute cannot block it
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch -q --depth=1 origin "${{ github.base_ref }}"
+          if git diff --name-only FETCH_HEAD HEAD | grep -qE '^(src/|evals/|shared/|data/|requirements\.txt|\.github/workflows/)'; then
+            echo "pipeline=yes" >> "$GITHUB_OUTPUT"
+          fi
       - name: golden set gate
-        if: github.event_name == 'pull_request'  # once per pull request, not again for the push: half the model calls
+        if: steps.touched.outputs.pipeline == 'yes'   # pull requests only, and only when code, prompts, data or the set changed
         run: python -m evals.run_golden         # live: the golden set through the product, then the judge. Exits 1 below the threshold
         env:                                     # repository secrets (Settings · Secrets and variables · Actions), never in a file
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}     # the chat chain and the judge (src/router.py)
