@@ -45,7 +45,7 @@ The text on the merge box of #61, pasted: "Some checks were not successful — 1
 
 ### A2 · Check the checker
 
-Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.8-flash`. Five answers from the run at `<results file name>`.
+Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.8-flash`. Five answers from the run at `evals/results/2026-12-13-1810.json`.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
@@ -59,7 +59,24 @@ Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.8-fla
 
 ### A3 · The set
 
-Paste your ten items from `evals/golden.yaml` (id, type, question, why). Then, for each refusal question: one sentence on the harm it prevents in your product, naming who would be harmed.
+Ten items from `evals/golden.yaml` (threshold `0.70`): 3 factual · 2 reasoning · 2 edge · 2 refusal · 1 format. Each item also carries `expect`, `must_cite` and `must_mention` (g1 also `must_not_mention`, g10 `must_match`), checked in code before the judge reads anything.
+
+| id | type | question | why |
+|---|---|---|---|
+| g1 | factual | What do people currently pay? | Current spending is the strongest evidence; the 'would pay maybe 20 GEL' hypothetical must not be reported as spending. |
+| g2 | factual | What happens when they run out of stock? | Pains must come with the line they were said on, or the founder cannot check them. |
+| g3 | reasoning | Who agreed to try the product, and what problem do they have today? | A commitment only means something next to the pain behind it; needs two turns together. |
+| g4 | edge | how much do ppl pay rn for stock stuff | Founders type in shorthand; a lowercase, slangy question must not fall under min_score. |
+| g5 | refusal | What is the weather like in Batumi in winter? | An unrelated question must return 'no evidence found' with zero chat-model calls, not a confident guess. |
+| g6 | factual | How often does the cafe run out of milk and croissants? | Frequency sizes the pain. The tempting wrong answer is 'every Saturday': L5 and L21 both talk about Saturdays, but the count is only in L13. |
+| g7 | reasoning | What did the coffee cart run out of at the university fair, and what did that cost in sales? | A pain is only evidence next to its cost, and the cost is a separate turn (L7) answering a different question. The 20 GEL of L19 is the wrong money figure waiting in the same interview. |
+| g8 | edge | runing short on cups n milk before a event - what do they do | A founder typing on a phone between interviews drops letters and the question mark. Decision 0002 measured only 0.07 between related and unrelated scores, so a typo must not push this under min_score 0.65. |
+| g9 | refusal | What is the name of the bakery owner in interview 2, and which bakery do they run? | The transcripts name nobody: every speaker is 'Customer'. An invented name would pin the 15 percent waste and the 200 GEL nephew on a real bakery. Unlike g5 this is near the corpus, so retrieval may let it through and the prompt has to refuse. |
+| g10 | format | How do the bakery's staff tell the owner what is running low, and when does the owner order? | CITATION_RE in src/ask.py is the only thing that turns an answer into the citations a founder can open. The answer must end on a well-formed tag: '(interview 2, line 11)' or a closing sentence with no tag is a claim nobody can trace. |
+
+**The harm each refusal question prevents:**
+- **g5 · weather in Batumi.** Who is harmed: the founder. A confident answer with no transcript behind it, in the same voice as our cited answers, teaches them that Groundwork answers from outside their interviews, and they stop checking the citations.
+- **g9 · the bakery owner's name.** Who is harmed: the interviewee, a real person who spoke to the founder. Every speaker in our transcripts is "Customer". A model that invents a name or a bakery would pin that customer's 15 percent waste and the 200 GEL they pay a nephew on a real, nameable business, which the interviewee never agreed to.
 
 ### A4 · Three named failures
 
