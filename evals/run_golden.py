@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -152,7 +153,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"::error title=golden set gate::{name} is not set ({NEEDED[name]}). "
                   "Add it under Settings · Secrets and variables · Actions, never in a file.")
         return 2
-    report = run(judge=None if args.no_judge else judge)
+    try:
+        report = run(judge=None if args.no_judge else judge)
+    except Exception as error:                   # a bad key, no credit, an unknown model: name it, it is not a golden failure
+        traceback.print_exc()
+        print(f"::error title=golden set gate::the run stopped: {type(error).__name__}: {str(error)[:400]}")
+        return 2
     return 0 if report["pass_rate"] >= report["threshold"] else 1           # NEW in Lab 9: the gate
 
 
