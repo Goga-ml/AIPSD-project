@@ -27,6 +27,7 @@ from src.llm import one_call
 
 CHAINS = {                                      # per job, who answers, in order. Two companies.
     "chat": ["google/gemini-3.8-flash", "anthropic/claude-haiku-5.5"],
+    "judge": ["anthropic/claude-haiku-5.5"],    # Lab 9, evals/judge.py: one model, not the answering family
 }
 TIMEOUT_S = 30                                  # seconds one model gets (fallback-plan.md, line 3)
 CACHE_TTL_S = 600                               # seconds an answer may be reused. 0 = never

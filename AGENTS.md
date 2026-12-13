@@ -16,10 +16,12 @@ run:      uvicorn src.app:app --reload        (caller: X-Founder header, a stand
 - State: only src/memory.py stores anything across turns; every row is in docs/state-contract.md
 - New feature = a test in tests/; new tool = a contract in docs/tool-contracts.md first
 - Tests in tests/ never call a real model and need no key
+- Golden set: evals/golden.yaml, run by `python -m evals.run_golden` (live, needs both keys), judged by evals/judge.py on CHAINS["judge"]; CI runs it on every pull request
 
 ## Always
 - Run pytest before saying you are done, and paste the result
 - Every model call goes through complete() in src/router.py; never call a model directly
+- A change to a prompt, a model name or the pipeline goes through a pull request, and the golden set gate must be green
 - Every endpoint that reaches a model calls allow() first (src/guard.py), text we did not write goes through fence(), and no key is ever in a file
 
 ## Ask first
@@ -28,6 +30,7 @@ run:      uvicorn src.app:app --reload        (caller: X-Founder header, a stand
 ## Never
 - Read or write .env, or print a key
 - Delete, skip, or weaken a test to make it pass
+- Delete or weaken a golden question, or lower a threshold, to make the gate pass
 - Put a user, student or account id in a tool's arguments
 - Add a tool that deletes or sends without asking first
 - Store a raw founder or session id, a recording, or anything the founder did not state (docs/state-contract.md)

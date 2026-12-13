@@ -27,6 +27,10 @@ CHAT_MODEL = os.environ.get("GROUNDWORK_CHAT_MODEL", "gemini-3.8-flash")
 # USD per 1M tokens, used when the provider does not report cost (Gemini direct). Decision 0003.
 PRICE_IN = float(os.environ.get("GROUNDWORK_CHAT_PRICE_IN", "0.75"))
 PRICE_OUT = float(os.environ.get("GROUNDWORK_CHAT_PRICE_OUT", "3.75"))
+# The longest reply we pay for. Without it, OpenRouter reserves the model's maximum (65,536 tokens) and
+# refuses the call with a 402 when the balance cannot cover that. Our answers are under 80 words and the
+# judge replies in one sentence; the rest is room for the model's thinking.
+MAX_TOKENS = int(os.environ.get("GROUNDWORK_MAX_TOKENS", "4096"))
 
 _client = None
 
@@ -78,7 +82,8 @@ def one_call(messages: list[dict], tools: list[dict] | None = None, timeout: flo
         api = api.with_options(timeout=timeout, max_retries=0)
 
     t0 = time.perf_counter()
-    reply = api.chat.completions.create(model=model, messages=messages, **({"tools": tools} if tools else {}))
+    reply = api.chat.completions.create(model=model, messages=messages, max_tokens=MAX_TOKENS,
+                                        **({"tools": tools} if tools else {}))
     latency_ms = round((time.perf_counter() - t0) * 1000)
 
     message = reply.choices[0].message
@@ -165,7 +170,7 @@ def stream(messages: list[dict], tools: list[dict] | None = None, timeout: float
     api = _get_client()
     if timeout is not None:
         api = api.with_options(timeout=timeout, max_retries=0)
-    chunks = api.chat.completions.create(model=model, messages=messages, stream=True,
+    chunks = api.chat.completions.create(model=model, messages=messages, stream=True, max_tokens=MAX_TOKENS,
                                          stream_options={"include_usage": True},
                                          **({"tools": tools} if tools else {}))
     return Stream(chunks, model, feature, t0)
