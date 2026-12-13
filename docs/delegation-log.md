@@ -117,3 +117,13 @@ One entry per team-level delegation that mattered. Feature-level delegations are
 - **Decision:** pull request for #45, stacked on #43. The live checkpoint (a real run that returns `needs_confirmation`) waits for `OPENROUTER_API_KEY`.
 - **AGENTS.md change:** Never run a tool in `NEEDS_YES` from inside a loop; never put it in `TOOLS`.
 - **Cost:** one session, no model calls.
+
+### Entry 11 · Golden set to ten questions (Milestone 2, A3)
+- **Task:** issue #53, PR #54: five new items in `evals/golden.yaml` (g6 factual, g7 reasoning, g8 edge, g9 refusal, g10 format) and `tests/test_golden_set.py`, which checks the set itself offline. g1 to g5 unchanged.
+- **Delegated to:** Claude Code (Claude Fable 5.2), driven by Otar. Context: `Lab-9/README.md` Step 1, `templates/golden-additions.yaml`, `resources/writing-golden-questions.md`, the three transcripts, `answer_key.json`, `src/ask.py` and `src/retrieval.py`.
+- **Plan check:** no written plan; the team task board gave the mix. Two choices made along the way. For the refusal, "How much would the bakery save with our app?" was dropped: a good answer that attributes "thousands" to the interviewer's pitch (interview_02:L14) would count as a failure, so the item would be noisy. The owner's name was kept, because any answer to it is invented. And each new question was worded to be robust, not hard, because the gate has to reach 0.70 the same evening.
+- **Came back wrong / at risk:** the first wording of g8 and g10 repeated the interviewer's line. With the offline stand-in the answer line was not in the top five, because a chunk is one speaker turn and the answer shares no words with the question. Both were reworded. At risk: nothing was run live (no model key on the machine), so the five are unproven against the real embedder and model.
+- **Caught by:** an offline retrieval print, and breaking the set on purpose: moving g8's citation to the interviewer's line and changing g6's phrase turned three tests red.
+- **Decision:** opened as a pull request for a teammate's review; the first live run is the gate's.
+- **AGENTS.md change:** none.
+- **Cost:** one session.
