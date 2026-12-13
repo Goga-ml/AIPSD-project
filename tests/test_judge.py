@@ -197,6 +197,17 @@ def test_a_missing_key_is_named_and_is_not_a_golden_failure(monkeypatch, capsys)
     assert "OPENROUTER_API_KEY is not set" in out and "GEMINI_API_KEY" not in out and "not-a-real-key" not in out
 
 
+def test_a_crash_is_named_and_is_not_a_golden_failure(monkeypatch, capsys):
+    class PaymentRequired(Exception):
+        status_code = 402
+
+    def broke(judge=None):
+        raise PaymentRequired("Insufficient credits")
+    monkeypatch.setattr(run_golden, "run", broke)
+    assert run_golden.main([]) == 2
+    assert "::error title=golden set gate::the run stopped: PaymentRequired: Insufficient credits" in capsys.readouterr().out
+
+
 # ---------------------------------------------------------------- the set itself
 
 def test_every_golden_item_can_be_read_by_the_runner():
