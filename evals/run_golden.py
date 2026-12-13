@@ -89,8 +89,18 @@ def remembering(judge, graded: list):
     return wrapped
 
 
+def embed_questions_once(questions: list[str]) -> None:
+    """Live only: embed every question in one request. src/llm.py caches embeddings on disk, so each ask()
+    then finds its query vector there: 2 embedding requests per run (corpus, questions), not 11."""
+    if os.environ.get("GROUNDWORK_OFFLINE") != "1":
+        from src import llm
+        llm.embed(questions, "RETRIEVAL_QUERY")
+
+
 def run(ask=ask, judge=judge, golden: Path = GOLDEN, results: Path = RESULTS) -> dict:
     spec = yaml.safe_load(golden.read_text(encoding="utf-8"))
+    if ask is globals()["ask"]:                  # the real product, not a test's fake
+        embed_questions_once([item["question"] for item in spec["items"]])
     rows, lines = [], []
 
     def say(line: str) -> None:
