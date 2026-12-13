@@ -49,13 +49,15 @@ Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.8-fla
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| g2 | PASS - Both stock shortage examples are supported by the interviews. | 0.95 | Both claims are directly supported: the oat milk run-out by 11 on a Saturday with about twenty lost orders is in interview_01:L5, and the butter run-out on a Friday that prevented croissants all weekend is in interview_02:L17. | yes |
+| g6 | PASS - The interview confirms that milk and croissants run out approximately twice a month. | 0.92 | The single claim that a customer reported running out of milk and croissants about twice a month matches interview_01:L13 and is correctly attributed to one customer, though the answer omits the conflicting Saturday and butter excerpts. | yes |
+| g7 | PASS - Correctly identifies the cup shortage and early closure without inventing lost sales figures. | 0.92 | The cups running out after three hours and the early closing are directly supported by interview_03:L5, and the ~600 GEL sales figure is supported by interview_03:L7. The claim that the cost in sales isn't stated is a fair reading, though 'until the cups ran out' slightly reframes the source's ambiguous wording. | yes |
+| g8 | PASS - Correctly explains that the customer buys extra cups and milk the night before an event. | 1.00 | The answer's only claim (driving to the cash-and-carry the night before to buy extra cups and milk, taking about two hours) matches [interview_03:L15] directly, and it is correctly cited. | yes |
+| g10 | PASS - Correctly states that staff report low stock through WhatsApp and the owner orders at the end of the day. | 1.00 | The answer's only claim, that staff post low items in a WhatsApp group and the owner orders at end of day, is stated directly in the cited excerpt interview_02:L11. | yes |
 
-**Agreement:** `<n>` of 5. If 3 or fewer: the line of the rubric you changed, and the agreement after the change.
+**Agreement:** 5 of 5. A judge score of 0.70 or more counts as a pass (`THRESHOLD` in `evals/judge.py`). No line of the judge's rubric was changed.
+
+Verdicts: `Ghmertoto`, by hand. The limit of this sample: the judge is only shown answers that pass the code checks, and in this run that was exactly these five (g2, g6, g7, g8, g10). All five are passes, so the table shows that the judge agrees with us on good answers and does not show whether it would catch a bad one.
 
 ### A3 · The set
 
