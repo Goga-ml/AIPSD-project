@@ -10,19 +10,42 @@ Save as `docs/audit.md`. Replace every `<...>`. Each prompt asks for something o
 
 ### A1 · The gate
 
-**Green run:** pull request `#<n>` · `<run link>` · last line: `<n>/10 passed · pass rate <x.xx> · threshold 0.7`
-**Red run:** pull request `#<n>` (closed, not merged) · `<run link>` · the change, as a one-line diff:
+**Green run:** pull request `#58` · https://github.com/Goga-ml/AIPSD-project/actions/runs/49144958243 · last line: `7/10 passed · pass rate 0.70 · threshold 0.7`
+**Red run:** pull request `#61` (closed, not merged) · https://github.com/Goga-ml/AIPSD-project/actions/runs/49145875190 · the change, as a one-line diff (`src/ask.py`):
 
 ```
-<- before>
-<+ after>
+-    return float(os.environ.get("GROUNDWORK_ASK_MIN_SCORE", "0.65"))
++    return float(os.environ.get("GROUNDWORK_ASK_MIN_SCORE", "0.95"))
 ```
 
-The FAIL lines from that run, pasted. The text on the merge button, pasted.
+The FAIL lines from that run, pasted:
+
+```
+FAIL  g1   factual    What do people currently pay?
+FAIL  g2   factual    What happens when they run out of stock?
+FAIL  g3   reasoning  Who agreed to try the product, and what problem do they have today?
+FAIL  g4   edge       how much do ppl pay rn for stock stuff
+PASS  g5   refusal    What is the weather like in Batumi in winter?
+FAIL  g6   factual    How often does the cafe run out of milk and croissants?
+FAIL  g7   reasoning  What did the coffee cart run out of at the university fair, and what did that cost in sales?
+        expected answered, got refused (best score 0.808 is under min_score 0.95: the chat model was not asked)
+        did not cite interview_03:L5
+        did not cite interview_03:L7
+        did not mention 'cups'
+        did not mention '600 GEL'
+FAIL  g8   edge       runing short on cups n milk before a event - what do they do
+PASS  g9   refusal    What is the name of the bakery owner in interview 2, and which bakery do they run?
+FAIL  g10  format     How do the bakery's staff tell the owner what is running low, and when does the owner order?
+2/10 passed · pass rate 0.20 · threshold 0.7
+```
+
+Every FAIL is `expected answered, got refused`: the retrieval threshold was raised above every best score (0.70 to 0.81), so Groundwork abstained without asking the chat model. Only the two refusal items passed. Why this line and not a prompt line: `docs/gate-proof.md`.
+
+The text on the merge button, pasted: `<petre sends it>`
 
 ### A2 · Check the checker
 
-Judge model `<JUDGE_MODEL>`, answering model `<model>`. Five answers from the run at `<results file name>`.
+Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.8-flash`. Five answers from the run at `<results file name>`.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
