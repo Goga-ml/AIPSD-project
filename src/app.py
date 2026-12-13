@@ -16,6 +16,7 @@ that needs a caller and given no memory.
 from __future__ import annotations
 
 import json
+import os
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -27,10 +28,13 @@ from . import memory
 from .act import act
 from .agent import confirm, run
 from .chat import chat_turn
+from .guard import allow, check_secrets
 
 
 @asynccontextmanager
 async def lifespan(_app):
+    if os.environ.get("GROUNDWORK_OFFLINE") != "1":   # offline (tests, CI) needs no key
+        check_secrets()                    # a missing key stops the app now, not at a user's first question
     memory.expire()                        # lifetimes are enforced, not just declared
     yield
 
@@ -45,6 +49,7 @@ class Ask(BaseModel):
 
 @app.post("/act")
 def act_endpoint(body: Ask, x_founder: str | None = Header(default=None, max_length=64)) -> dict:
+    _rate_limited(x_founder)
     return act(body.question, caller=x_founder).to_dict()
 
 
@@ -61,6 +66,7 @@ def sse(events) -> StreamingResponse:
 @app.post("/chat")
 def chat(body: Ask, x_session_id: str | None = Header(default=None, max_length=64),
          x_founder: str | None = Header(default=None, max_length=64)) -> StreamingResponse:
+    _rate_limited(x_founder, x_session_id)
     return sse(chat_turn(body.question, session=x_session_id, founder=x_founder))
 
 
@@ -93,6 +99,12 @@ class Confirm(BaseModel):
     ids: list[Annotated[str, ActionId]] = Field(min_length=1, max_length=20)
 
 
+def _rate_limited(founder: str | None, session: str | None = None) -> None:
+    """First line of every endpoint that ends in a model call (Lab 10). Who comes from headers, never the body."""
+    if not allow(founder or session or "visitor"):
+        raise HTTPException(status_code=429, detail="Slow down: too many requests this minute.")
+
+
 def _signed_in(founder: str | None) -> str:
     if not founder:
         raise HTTPException(status_code=401, detail="Sign in first (X-Founder): a plan saves to your evidence board.")
@@ -101,7 +113,9 @@ def _signed_in(founder: str | None) -> str:
 
 @app.post("/plan")
 def plan(body: Goal, x_founder: str | None = Header(default=None, max_length=64)) -> dict:
-    return run(body.goal, _signed_in(x_founder))
+    founder = _signed_in(x_founder)
+    _rate_limited(founder)
+    return run(body.goal, founder)
 
 
 @app.post("/plan/confirm")

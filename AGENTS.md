@@ -20,6 +20,7 @@ run:      uvicorn src.app:app --reload        (caller: X-Founder header, a stand
 ## Always
 - Run pytest before saying you are done, and paste the result
 - Every model call goes through complete() in src/router.py; never call a model directly
+- Every endpoint that reaches a model calls allow() first (src/guard.py), text we did not write goes through fence(), and no key is ever in a file
 
 ## Ask first
 - Adding a dependency · changing a public response shape · editing .github/workflows/

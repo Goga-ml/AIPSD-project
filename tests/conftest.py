@@ -20,3 +20,10 @@ import pytest  # noqa: E402
 def fresh_state(tmp_path, monkeypatch):
     """Every test starts with an empty memory store (src/memory.py) of its own."""
     monkeypatch.setenv("GROUNDWORK_STATE_DIR", str(tmp_path / "state"))
+
+
+@pytest.fixture(autouse=True)
+def nobody_is_rate_limited():
+    """The rate limit (src/guard.py) counts per process: every test starts with a fresh minute."""
+    from src import guard
+    guard.SEEN.clear()
