@@ -197,6 +197,15 @@ def test_a_missing_key_is_named_and_is_not_a_golden_failure(monkeypatch, capsys)
     assert "OPENROUTER_API_KEY is not set" in out and "GEMINI_API_KEY" not in out and "not-a-real-key" not in out
 
 
+def test_live_questions_are_embedded_in_one_request(monkeypatch):
+    from src import llm
+    seen = []
+    monkeypatch.delenv("GROUNDWORK_OFFLINE")
+    monkeypatch.setattr(llm, "embed", lambda texts, task: seen.append((list(texts), task)))
+    run_golden.embed_questions_once(["q1?", "q2?", "q3?"])
+    assert seen == [(["q1?", "q2?", "q3?"], "RETRIEVAL_QUERY")]
+
+
 def test_a_crash_is_named_and_is_not_a_golden_failure(monkeypatch, capsys):
     class PaymentRequired(Exception):
         status_code = 402
