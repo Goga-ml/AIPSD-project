@@ -16,7 +16,8 @@ import json
 from typing import Iterator
 
 from . import memory
-from .act import as_assistant, call_tool
+from .act import as_assistant, call_tool, tool_message
+from .guard import RULE
 from .tools import tools_for
 
 SYSTEM = """You are Groundwork, a customer-discovery assistant for an early-stage founder.
@@ -24,7 +25,8 @@ Answer in two or three short sentences. Use a tool when the question needs the f
 Cite transcript lines exactly as the tools return them, like [interview_01:L11]. Never invent a quote.
 If the founder asks you to remember the segment they are focusing on and you have the remember_focus tool,
 call it once; never remember anything they did not ask you to.
-The founder's focus segment: {focus}"""
+The founder's focus segment: {focus}
+""" + RULE
 
 
 def build_messages(session: str | None, founder: str | None, question: str) -> list[dict]:
@@ -54,8 +56,7 @@ def chat_turn(question: str, session: str | None = None, founder: str | None = N
             outcome = call_tool(call, allowed, founder)
             calls.append(outcome)
             yield "tool", {"tool": outcome["tool"], "ok": outcome["ok"], "error": outcome["error"]}
-            messages.append({"role": "tool", "tool_call_id": call["id"],
-                             "content": json.dumps(outcome["result"] if outcome["ok"] else {"error": outcome["error"]})})
+            messages.append(tool_message(call["id"], outcome["result"] if outcome["ok"] else {"error": outcome["error"]}))
         s2 = open_stream(messages, schemas)
         for piece in s2:
             yield "token", piece

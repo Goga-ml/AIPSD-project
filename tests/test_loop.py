@@ -11,6 +11,13 @@ from src.app import app
 FOUNDER = "founder-1"
 
 
+def unfenced(content: str) -> str:
+    """A tool result reaches the model inside the fence (src/guard.py, issue #63). Check that, then read it."""
+    from src.guard import FENCE
+    assert content.startswith(FENCE + "\n") and content.endswith("\n" + FENCE) and content.count(FENCE) == 2
+    return content[len(FENCE) + 1:-len(FENCE) - 1]
+
+
 def scripted(*turns, seen=None):
     """Each turn is a list of (tool, arguments) calls, or the final text. `seen` collects every
     messages list the model was sent, so a test can read what came back from a tool."""
@@ -39,7 +46,7 @@ def test_a_tool_call_runs_through_the_gates_and_its_result_goes_back():
                 llm=scripted([("talk_ratio", {"interview_id": "interview_01"})], "The customer: 60%.", seen=seen))
     assert reply.status == "answered" and reply.calls[0]["ok"]
     tool_msg = seen[1]["messages"][-1]
-    assert tool_msg["role"] == "tool" and json.loads(tool_msg["content"])["ratio"] == "40:60"
+    assert tool_msg["role"] == "tool" and json.loads(unfenced(tool_msg["content"]))["ratio"] == "40:60"
 
 
 def test_invalid_arguments_go_back_as_an_error_and_the_model_can_repair():
@@ -49,7 +56,7 @@ def test_invalid_arguments_go_back_as_an_error_and_the_model_can_repair():
         [("talk_ratio", {"interview_id": "interview_01"})],
         "40:60.", seen=seen))
     assert [c["ok"] for c in reply.calls] == [False, True]
-    assert "invalid arguments" in json.loads(seen[1]["messages"][-1]["content"])["error"]
+    assert "invalid arguments" in json.loads(unfenced(seen[1]["messages"][-1]["content"]))["error"]
 
 
 def test_the_round_budget_stops_a_model_that_never_finishes():
