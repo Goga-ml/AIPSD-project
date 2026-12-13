@@ -24,6 +24,7 @@ import yaml
 from evals.judge import JUDGE_MODEL, THRESHOLD, judge
 from src.ask import ModelUnavailable
 from src.ask import ask as ask_interviews
+from src.ask import min_score
 from src.retrieval import load_chunks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +44,7 @@ def ask(question: str) -> dict:
     text      the answer the founder would read
     cited     the citations that survived verify_citations(), as "interview_01:L11"
     sources   the excerpts the chat model was given, one per line with its tag: this is what the judge reads
+    note      the best retrieval score and what was retrieved, for the failure line
     """
     try:
         result = ask_interviews(question, TRANSCRIPTS)
@@ -50,17 +52,23 @@ def ask(question: str) -> dict:
         return {"status": "error", "text": str(down), "cited": [], "sources": ""}
     by_tag = {tag(c.citation): c.text for c in load_chunks(TRANSCRIPTS)}
     retrieved = [tag(r["citation"]) for r in result["retrieved"]]
+    if result["best_score"] < min_score():
+        note = f"best score {result['best_score']} is under min_score {min_score()}: the chat model was not asked"
+    else:
+        note = f"best score {result['best_score']}; retrieved {', '.join(retrieved)}"
     return {"status": "refused" if result["abstained"] else "answered",
             "text": result["answer"],
             "cited": [tag(c) for c in result["citations"]],
-            "sources": "\n".join(f"[{t}] {by_tag[t]}" for t in retrieved)}
+            "sources": "\n".join(f"[{t}] {by_tag[t]}" for t in retrieved),
+            "note": note}                        # why retrieval did what it did: printed when the status is wrong
 
 
 def score(item: dict, result: dict) -> tuple[bool, list[str]]:
     """The code checks: free, instant, the same every time. Every reason for a failure is kept."""
     why = []
     if result["status"] != item["expect"]:
-        why.append(f"expected {item['expect']}, got {result['status']}")
+        why.append(f"expected {item['expect']}, got {result['status']}"
+                   + (f" ({result['note']})" if result.get("note") else ""))
     if item["expect"] == "answered":
         why += [f"did not cite {c}" for c in item.get("must_cite", []) if c not in result["cited"]]
         text = result["text"].lower()
@@ -112,7 +120,7 @@ def run(ask=ask, judge=judge, golden: Path = GOLDEN, results: Path = RESULTS) ->
         ok, why = passes(item, result, judge=judge and remembering(judge, graded))
         rows.append({"id": item["id"], "type": item["type"], "pass": ok, "why": why, "question": item["question"],
                      "status": result["status"], "answer": result["text"], "cited": result["cited"],
-                     "sources": result["sources"],
+                     "sources": result["sources"], "note": result.get("note"),
                      "judge": {"score": graded[0][0], "reason": graded[0][1]} if graded else None})
         say(f"{'PASS' if ok else 'FAIL'}  {item['id']:<4} {item['type']:<9}  {item['question']}")
         for w in why:
@@ -137,7 +145,8 @@ def tell_github(lines: list[str], report: dict) -> None:
         f.write("### Golden set gate\n\n```\n" + "\n".join(lines) + "\n```\n")
     for row in report["items"]:
         if not row["pass"]:
-            print(f"::error title=golden {row['id']} ({row['type']})::{'; '.join(row['why'])}")
+            answer = " ".join(row["answer"].split())[:600]
+            print(f"::error title=golden {row['id']} ({row['type']})::{'; '.join(row['why'])} || answer: {answer}")
     level = "notice" if report["pass_rate"] >= report["threshold"] else "error"
     print(f"::{level} title=golden set gate::{lines[-1]}")
 
