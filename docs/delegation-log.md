@@ -117,3 +117,19 @@ One entry per team-level delegation that mattered. Feature-level delegations are
 - **Decision:** pull request for #45, stacked on #43. The live checkpoint (a real run that returns `needs_confirmation`) waits for `OPENROUTER_API_KEY`.
 - **AGENTS.md change:** Never run a tool in `NEEDS_YES` from inside a loop; never put it in `TOOLS`.
 - **Cost:** one session, no model calls.
+
+### Entry 11 · Lab 9: the golden set gate (Audit A1 · Petre)
+- **Task:** `evals/judge.py` and `evals/run_golden.py` from the Lab 9 starters, `tests/test_judge.py`, the judge's own chain in `src/router.py`, the golden step in `.github/workflows/ci.yml`, then `docs/gate-proof.md` from one green and one red run.
+- **Delegated to:** Claude Code (Claude Fable 5.2, then Claude Opus 5.5 in the same session), driven by Petre. Context: `W9/Lab-9/README.md`, `SAFETY-EVAL-AUDIT.md`, the rubric and the templates, and our merged `src/ask.py`, `src/router.py` and `evals/golden.yaml`.
+- **Plan check:** no written plan. Two choices differ from the starters: the judge calls `complete(job="judge")`, not `one_call()`, because AGENTS.md sends every model call through the router; and `ask()` returns `status: "error"` when every model is down, so an outage cannot pass a refusal item.
+- **Came back wrong / at risk:**
+  - The starter judge would have run on `CHAINS["chat"]`, whose first model is Gemini, the family that writes our answers. It got a chain of its own with Haiku only (fallback-plan row 6). When Gemini is down the chat chain falls back to Haiku and Haiku grades Haiku; written down, not fixed.
+  - The starter checks `must_mention` but not `must_not_mention`, so g1's "20 GEL" trap was never checked. Added to `score()`.
+  - The starter keeps the judge's score only when an item fails. A2 needs it for passes too, so `run()` keeps every score in the results file without changing `passes()`.
+  - A run's log needs a GitHub sign-in to read, so the runner also writes its lines to the run's summary page and one annotation per failed item.
+  - The live run needs two keys: the chat chain and the judge use `OPENROUTER_API_KEY`, the embeddings use `GEMINI_API_KEY` (`src/llm.py`). The course template only passes the first.
+  - The gate was broken five ways on purpose (exit code always 0, no `must_not_mention`, an unreadable judge reply scored 1.0, the judge paid after a code failure, an outage reported as a refusal): each turned at least one test in `tests/test_judge.py` red.
+- **Caught by:** reading the starters against AGENTS.md and the golden file; the five deliberate breaks.
+- **Decision:** pull request on `slice-lab9-eval-gate`.
+- **AGENTS.md change:** Conventions: the golden set and how to run it. Always: a change to a prompt, a model name or the pipeline goes through a pull request with the gate green. Never: weaken a golden question or lower a threshold to pass.
+- **Cost:** one session; offline runs only so far.
