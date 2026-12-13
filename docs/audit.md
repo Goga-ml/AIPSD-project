@@ -41,7 +41,7 @@ FAIL  g10  format     How do the bakery's staff tell the owner what is running l
 
 Every FAIL is `expected answered, got refused`: the retrieval threshold was raised above every best score (0.70 to 0.81), so Groundwork abstained without asking the chat model. Only the two refusal items passed. Why this line and not a prompt line: `docs/gate-proof.md`.
 
-The text on the merge button, pasted: `<petre sends it>`
+The text on the merge box of #61, pasted: "Some checks were not successful — 1 failing, 1 successful checks", with `ci / test (pull_request)` failing and marked **Required**, then "Merging is blocked — At least 1 approving review is required by reviewers with write access." The **Squash and merge** button was grey. (`main` is protected by the ruleset `protect-main`: the `test` check and one approval are required.)
 
 ### A2 · Check the checker
 
