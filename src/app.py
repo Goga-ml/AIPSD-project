@@ -29,6 +29,7 @@ from .act import act
 from .agent import confirm, run
 from .chat import chat_turn
 from .guard import allow, check_secrets
+from .tools import caller_key
 
 
 @asynccontextmanager
@@ -101,7 +102,8 @@ class Confirm(BaseModel):
 
 def _rate_limited(founder: str | None, session: str | None = None) -> None:
     """First line of every endpoint that ends in a model call (Lab 10). Who comes from headers, never the body."""
-    if not allow(founder or session or "visitor"):
+    who = founder or session
+    if not allow(caller_key(who) if who else "visitor"):   # the limiter keeps a hash, never the id (AGENTS.md)
         raise HTTPException(status_code=429, detail="Slow down: too many requests this minute.")
 
 
