@@ -80,7 +80,7 @@ def test_an_answer_where_a_refusal_was_expected_fails():
 
 def test_ask_describes_an_answer_with_the_four_keys_the_checks_read():
     result = run_golden.ask("How do they track stock today?")     # offline stand-ins (conftest)
-    assert set(result) == {"status", "text", "cited", "sources"}
+    assert set(result) == {"status", "text", "cited", "sources", "note"}
     assert result["status"] == "answered" and result["cited"]
     for cited in result["cited"]:                                  # "interview_01:L9", the shape must_cite uses
         assert f"[{cited}]" in result["text"] and f"[{cited}] " in result["sources"]
@@ -89,6 +89,8 @@ def test_ask_describes_an_answer_with_the_four_keys_the_checks_read():
 def test_ask_reports_no_evidence_found_as_refused():
     result = run_golden.ask("What is the weather like in Batumi in winter?")
     assert (result["status"], result["text"], result["cited"]) == ("refused", "no evidence found", [])
+    assert "under min_score" in result["note"]
+    assert "under min_score" in score({"expect": "answered"}, result)[1][0]      # the failure line says why
 
 
 def test_ask_reports_every_model_down_as_an_error_not_a_refusal(monkeypatch):
@@ -173,7 +175,7 @@ def test_on_github_the_failed_lines_reach_the_summary_page(tmp_path, monkeypatch
     run(ask=fake_ask, judge=a_judge(0.2, "invented"), golden=golden_file(tmp_path), results=tmp_path / "out")
     assert "1/4 passed · pass rate 0.25 · threshold 0.7" in (tmp_path / "summary.md").read_text(encoding="utf-8")
     out = capsys.readouterr().out
-    assert "::error title=golden t0 (factual)::judge 0.20: invented" in out
+    assert "::error title=golden t0 (factual)::judge 0.20: invented || answer: One owner pays 45 GEL" in out
     assert "::error title=golden set gate::1/4 passed" in out
 
 
