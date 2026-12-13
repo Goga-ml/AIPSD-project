@@ -11,12 +11,13 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q tests
       - name: golden set gate
-        run: python -m evals.run_golden          # live: the golden set through the product, then the judge. Exits 1 below the threshold
+        if: github.event_name == 'pull_request'  # once per pull request, not again for the push: half the model calls
+        run: python -m evals.run_golden         # live: the golden set through the product, then the judge. Exits 1 below the threshold
         env:                                     # repository secrets (Settings · Secrets and variables · Actions), never in a file
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}     # the chat chain and the judge (src/router.py)
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}             # the embeddings (src/llm.py)
       - name: keep the results file
-        if: always()                             # a red run's answers are the ones worth reading
+        if: always() && github.event_name == 'pull_request'     # a red run's answers are the ones worth reading
         uses: actions/upload-artifact@v4
         with:
           name: golden-results
